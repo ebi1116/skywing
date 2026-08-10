@@ -1,0 +1,18 @@
+"use strict";
+const whatsappNumber = "YOUR_WHATSAPP_NUMBER";
+const navbar=document.querySelector("#navbar"),menu=document.querySelector(".menu-toggle"),nav=document.querySelector(".navbar nav"),backTop=document.querySelector(".back-top");
+window.addEventListener("load",()=>setTimeout(()=>document.querySelector(".loader").classList.add("hide"),350));
+function onScroll(){navbar.classList.toggle("scrolled",scrollY>30);backTop.classList.toggle("show",scrollY>500)}
+window.addEventListener("scroll",onScroll,{passive:true});onScroll();
+menu.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.classList.toggle("active",open);menu.setAttribute("aria-expanded",open);document.body.classList.toggle("menu-open",open)});
+document.querySelectorAll(".navbar nav a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");menu.classList.remove("active");menu.setAttribute("aria-expanded","false");document.body.classList.remove("menu-open")}));
+backTop.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));
+const revealObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");revealObserver.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>revealObserver.observe(el));
+const countObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(!entry.isIntersecting)return;const el=entry.target,target=Number(el.dataset.target),decimal=el.dataset.decimal;let start=0;const tick=()=>{start=Math.min(start+target/35,target);el.textContent=decimal?start.toFixed(1):Math.floor(start);if(start<target)requestAnimationFrame(tick)};tick();countObserver.unobserve(el)}),{threshold:.5});
+document.querySelectorAll(".counter").forEach(el=>countObserver.observe(el));
+const sections=[...document.querySelectorAll("main section[id]")],links=[...document.querySelectorAll(".navbar nav a")];
+const activeObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+e.target.id))}}),{rootMargin:"-35% 0px -55%",threshold:0});sections.forEach(s=>activeObserver.observe(s));
+const form=document.querySelector("#enquiryForm"),toast=document.querySelector(".toast");
+function showToast(message,ok=true){toast.querySelector("span").textContent=message;toast.querySelector("i").className=ok?"fa-solid fa-circle-check":"fa-solid fa-circle-exclamation";toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),3500)}
+form.addEventListener("submit",e=>{e.preventDefault();const fields=["name","phone","service","message"].map(id=>document.getElementById(id));fields.forEach(f=>f.classList.remove("invalid"));const invalid=fields.filter(f=>!f.value.trim());if(invalid.length){invalid.forEach(f=>f.classList.add("invalid"));invalid[0].focus();showToast("Please complete all required fields.",false);return}if(!/^[0-9+()\s-]{7,18}$/.test(fields[1].value)){fields[1].classList.add("invalid");fields[1].focus();showToast("Please enter a valid phone number.",false);return}if(whatsappNumber==="YOUR_WHATSAPP_NUMBER"){showToast("WhatsApp number is not configured yet.",false);return}const [name,phone,service,message]=fields.map(f=>f.value.trim()),text=`Hello Skywing Technology,%0A%0AName: ${encodeURIComponent(name)}%0APhone: ${encodeURIComponent(phone)}%0AService Required: ${encodeURIComponent(service)}%0AMessage: ${encodeURIComponent(message)}`;showToast("Opening your enquiry in WhatsApp…");window.open(`https://wa.me/${whatsappNumber}?text=${text}`,"_blank","noopener")});
